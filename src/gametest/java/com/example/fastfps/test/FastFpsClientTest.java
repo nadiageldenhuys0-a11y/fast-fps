@@ -22,7 +22,8 @@ public class FastFpsClientTest implements FabricClientGameTest {
 				check(client.options.renderDistance().get() == 2, "render distance should be 2");
 				check(!client.options.entityShadows().get(), "entity shadows should be off");
 				check(!client.options.improvedFog().get(), "improved fog should be off");
-				check("0".equals(client.particleEngine.countParticles()), "there should be no particles");
+				String particles = client.particleEngine.countParticles();
+				check("0".equals(particles), "there should be no particles, count was: " + particles);
 			});
 			context.takeScreenshot("fast-fps-in-world");
 		}
