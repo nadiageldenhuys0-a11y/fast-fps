@@ -23,7 +23,7 @@ public class FastFpsClientTest implements FabricClientGameTest {
 				check(!client.options.entityShadows().get(), "entity shadows should be off");
 				check(!client.options.improvedFog().get(), "improved fog should be off");
 				String particles = client.particleEngine.countParticles();
-				check("0".equals(particles), "there should be no particles, count was: " + particles);
+				check("T 0".equals(particles), "there should be no particles, count was: " + particles);
 			});
 			context.takeScreenshot("fast-fps-in-world");
 		}
