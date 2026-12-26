@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "fast-fps",
+	"version": "${version}",
+	"name": "Fast FPS",
+	"description": "Max FPS mode: fast video settings and uncapped FPS while in a world, all particle and distant clutter culling, item drop merging and slower goal selection for distant mobs. Mob and item features need the mod on the server.",
+	"environment": "*",
+	"icon": "assets/fast-fps/icon.png",
+	"entrypoints": {
+		"main": [
+			"com.example.fastfps.FastFps"
+		],
+		"client": [
+			"com.example.fastfps.FastFpsClient"
+		]
+	},
+	"mixins": [
+		"fast-fps.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
