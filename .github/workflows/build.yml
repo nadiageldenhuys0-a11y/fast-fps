@@ -36,7 +36,8 @@ jobs:
           java-version: 25
       - run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers
       # Normally a hook that doesn't match is skipped quietly. For the test it has to fail.
-      - run: sed -i 's/"defaultRequire": 0/"defaultRequire": 1/' src/main/resources/fast-fps.mixins.json
+      - run: |
+          sed -i 's/"defaultRequire": 0/"defaultRequire": 1/' src/main/resources/fast-fps.mixins.json
       - run: xvfb-run -a ./gradlew runClientGameTest --stacktrace
       - uses: actions/upload-artifact@v7
         if: always()
