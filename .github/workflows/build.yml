@@ -39,6 +39,26 @@ jobs:
       - run: |
           sed -i 's/"defaultRequire": 0/"defaultRequire": 1/' src/main/resources/fast-fps.mixins.json
       - run: xvfb-run -a ./gradlew runClientGameTest --stacktrace
+      # The same test again with Sodium and Lithium installed.
+      - name: Get Sodium and Lithium
+        run: |
+          mkdir -p "$RUNNER_TEMP/mods"
+          version=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          for mod in sodium lithium; do
+            url=$(curl -sfG "https://api.modrinth.com/v2/project/$mod/version" \
+              --data-urlencode "game_versions=[\"$version\"]" --data-urlencode 'loaders=["fabric"]' \
+              | jq -r '.[0].files[] | select(.primary) | .url')
+            echo "$url"
+            curl -sfL -o "$RUNNER_TEMP/mods/$mod.jar" "$url"
+          done
+      - name: Test with Sodium and Lithium
+        run: |
+          export JAVA_TOOL_OPTIONS="-Dfabric.addMods=$RUNNER_TEMP/mods"
+          xvfb-run -a ./gradlew runClientGameTest --stacktrace 2>&1 | tee with-mods.log
+          # make sure they really were loaded
+          grep -E -- '- sodium ' with-mods.log
+          grep -E -- '- lithium ' with-mods.log
+        shell: bash
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -46,3 +66,28 @@ jobs:
           path: |
             build/run/clientGameTest/screenshots/
             build/run/clientGameTest/logs/
+
+  # Puts the tested mod on the Releases page, so it can be downloaded with one click.
+  release:
+    needs: [build, game-test]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: fast-fps-mod
+          path: jar
+      - run: |
+          tag="v$(grep '^version=' gradle.properties | cut -d= -f2)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" jar/*.jar --clobber
+          else
+            gh release create "$tag" jar/*.jar --target "$GITHUB_SHA" --title "Fast FPS $tag" \
+              --notes "For Minecraft 26.4 with Fabric Loader and Fabric API. Download the .jar and put it in your mods folder."
+          fi
