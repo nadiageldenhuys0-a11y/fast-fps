@@ -68,3 +68,13 @@ publishing {
 		// retrieving dependencies.
 	}
 }
+
+// An automated in-game test: ./gradlew runClientGameTest
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "fast-fps-test"
+		enableGameTests = false
+		enableClientGameTests = true
+	}
+}
